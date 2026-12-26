@@ -1847,4 +1847,75 @@ body{padding-bottom:54px!important;background:radial-gradient(ellipse at 50% -20
 })();
 </script>
 
+<style id="wgrp-game-style">
+#wgrp-btn{margin-left:6px;padding:6px 10px;background:#202a38;border:1px solid #3c526d;color:#dceaff;border-radius:4px;font:600 12px system-ui,sans-serif;cursor:pointer}
+#wgrp-btn:hover{background:#2b3b52}
+#wgrp-overlay{position:fixed;inset:0;z-index:2147483600;background:#000;display:none}
+#wgrp-overlay.open{display:block}
+#wgrp-overlay iframe{width:100%;height:100%;border:0;display:block;background:#000}
+#wgrp-overlay .wgrp-ctrl{position:absolute;top:10px;z-index:2;width:36px;height:36px;border:0;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:18px;cursor:pointer}
+#wgrp-overlay .wgrp-ctrl:hover{background:rgba(40,40,40,.85)}
+</style>
+<div id="wgrp-overlay" role="dialog" aria-label="WGRP oyunu">
+  <iframe id="wgrp-frame" title="WGRP" allow="fullscreen; gamepad; autoplay"></iframe>
+  <button class="wgrp-ctrl" id="wgrp-fs" type="button" title="Tam ekran" style="right:54px">&#x26F6;</button>
+  <button class="wgrp-ctrl" id="wgrp-close" type="button" title="Kapat (ESC)" style="right:10px">&#x2715;</button>
+</div>
+<script id="wgrp-game-script">
+(function () {
+  'use strict';
+  var GAME_URL = 'games/wgrp.html';
+  var overlay = document.getElementById('wgrp-overlay');
+  var frame = document.getElementById('wgrp-frame');
+  var fsBtn = document.getElementById('wgrp-fs');
+  var closeBtn = document.getElementById('wgrp-close');
+  var isOpen = false;
+
+  function openGame() {
+    frame.src = GAME_URL;
+    overlay.classList.add('open');
+    isOpen = true;
+    setTimeout(function () { try { frame.contentWindow.focus(); } catch (e) {} }, 50);
+  }
+  function closeGame() {
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    overlay.classList.remove('open');
+    frame.src = 'about:blank';
+    isOpen = false;
+  }
+  function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    else if (overlay.requestFullscreen) overlay.requestFullscreen().catch(function () {});
+  }
+  function onKey(e) {
+    if (isOpen && e.key === 'Escape' && !document.fullscreenElement) closeGame();
+  }
+
+  document.addEventListener('keydown', onKey);
+  frame.addEventListener('load', function () {
+    try { frame.contentWindow.addEventListener('keydown', onKey); } catch (e) {}
+  });
+  fsBtn.addEventListener('click', toggleFullscreen);
+  closeBtn.addEventListener('click', closeGame);
+
+  function makeButton() {
+    if (document.getElementById('wgrp-btn')) return true;
+    var method = document.getElementById('wg-method-launch');
+    if (!method) return false;
+    var btn = document.createElement('button');
+    btn.id = 'wgrp-btn';
+    btn.type = 'button';
+    btn.textContent = 'WGRP';
+    btn.title = 'WGRP oyununu aç';
+    btn.addEventListener('click', openGame);
+    method.insertAdjacentElement('afterend', btn);
+    return true;
+  }
+
+  if (!makeButton()) {
+    var obs = new MutationObserver(function () { if (makeButton()) obs.disconnect(); });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+})();
+</script>
 </body></html>
