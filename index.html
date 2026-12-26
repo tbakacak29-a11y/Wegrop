@@ -1857,22 +1857,25 @@ body{padding-bottom:54px!important;background:radial-gradient(ellipse at 50% -20
 #wgrp-overlay .wgrp-ctrl:hover{background:rgba(40,40,40,.85)}
 </style>
 <div id="wgrp-overlay" role="dialog" aria-label="WGRP oyunu">
-  <iframe id="wgrp-frame" title="WGRP" allow="fullscreen; gamepad; autoplay"></iframe>
+  <iframe id="wgrp-frame" title="WGRP" allow="fullscreen; gamepad; autoplay; pointer-lock"></iframe>
   <button class="wgrp-ctrl" id="wgrp-fs" type="button" title="Tam ekran" style="right:54px">&#x26F6;</button>
   <button class="wgrp-ctrl" id="wgrp-close" type="button" title="Kapat (ESC)" style="right:10px">&#x2715;</button>
 </div>
 <script id="wgrp-game-script">
 (function () {
   'use strict';
-  var GAME_URL = 'games/wgrp.html';
+  var GAMES = {
+    WGRP: 'games/wgrp.html',
+    BLOKHAN: 'games/blokhan.html'
+  };
   var overlay = document.getElementById('wgrp-overlay');
   var frame = document.getElementById('wgrp-frame');
   var fsBtn = document.getElementById('wgrp-fs');
   var closeBtn = document.getElementById('wgrp-close');
   var isOpen = false;
 
-  function openGame() {
-    frame.src = GAME_URL;
+  function openGame(url) {
+    frame.src = url;
     overlay.classList.add('open');
     isOpen = true;
     setTimeout(function () { try { frame.contentWindow.focus(); } catch (e) {} }, 50);
@@ -1898,22 +1901,29 @@ body{padding-bottom:54px!important;background:radial-gradient(ellipse at 50% -20
   fsBtn.addEventListener('click', toggleFullscreen);
   closeBtn.addEventListener('click', closeGame);
 
-  function makeButton() {
-    if (document.getElementById('wgrp-btn')) return true;
-    var method = document.getElementById('wg-method-launch');
-    if (!method) return false;
+  function makeButton(id, label, url) {
+    if (document.getElementById(id)) return true;
+    var anchor = document.getElementById('wgrp-btn') || document.getElementById('wg-method-launch');
+    if (!anchor) return false;
     var btn = document.createElement('button');
-    btn.id = 'wgrp-btn';
+    btn.id = id;
     btn.type = 'button';
-    btn.textContent = 'WGRP';
-    btn.title = 'WGRP oyununu aç';
-    btn.addEventListener('click', openGame);
-    method.insertAdjacentElement('afterend', btn);
+    btn.textContent = label;
+    btn.title = label + ' oyununu aç';
+    btn.style.cssText = 'margin-left:6px;padding:6px 10px;background:#202a38;border:1px solid #3c526d;color:#dceaff;border-radius:4px;font:600 12px system-ui,sans-serif;cursor:pointer';
+    btn.addEventListener('click', function () { openGame(url); });
+    anchor.insertAdjacentElement('afterend', btn);
     return true;
   }
 
-  if (!makeButton()) {
-    var obs = new MutationObserver(function () { if (makeButton()) obs.disconnect(); });
+  function buildButtons() {
+    var ok1 = makeButton('wgrp-btn', 'WGRP', GAMES.WGRP);
+    var ok2 = makeButton('blokhan-btn', 'BLOKHAN', GAMES.BLOKHAN);
+    return ok1 && ok2;
+  }
+
+  if (!buildButtons()) {
+    var obs = new MutationObserver(function () { if (buildButtons()) obs.disconnect(); });
     obs.observe(document.body, { childList: true, subtree: true });
   }
 })();
